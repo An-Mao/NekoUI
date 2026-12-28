@@ -1,0 +1,72 @@
+name: Publish Maven Package
+
+on:
+  push:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: maven-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Build and Publish Maven
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: gradle
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Read Maven Version
+        id: version
+        shell: bash
+        run: |
+          VERSION=$(./gradlew -q properties | awk -F': ' '$1 == "version" {print $2; exit}')
+
+          if [ -z "$VERSION" ] || [ "$VERSION" = "unspecified" ]; then
+            echo "::error::无法读取 Gradle 项目版本，请检查 gradle.properties"
+            exit 1
+          fi
+
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Publishing version: $VERSION"
+
+      - name: Clean Build
+        shell: bash
+        run: |
+          ./gradlew --no-daemon clean
+
+      - name: Build Maven Repository
+        shell: bash
+        run: |
+          ./gradlew --no-daemon test publish
+
+          VERSION="${{ steps.version.outputs.version }}"
+
+          test -f "build/repo/dev/anye/mc/nekoui/$VERSION/nekoui-$VERSION.pom"
+          test -f "build/repo/dev/anye/mc/nekoui/$VERSION/nekoui-$VERSION.jar"
+
+          echo "Maven repository build successful."
+
+      - name: Publish to Serverless Registry
+        uses: kduma-OSS/serverless-registry-action/publish@v1
+        with:
+          ecosystem: maven
+          registry: https://repo.anye.dev
+          from-dir: build/repo
+          coords: dev.anye.mc:nekoui
+          version: ${{ steps.version.outputs.version }}
+          skip-existing: true
