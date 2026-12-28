@@ -74,3 +74,10 @@ config="mixins.${mod_id}.json"
 # stop your mod loading on the server for example.
 #[features.${mod_id}]
 #openGLVersion="[3.2,)"
+
+[[dependencies.${mod_id}]]
+modId="cores"
+mandatory=true
+versionRange="[${cores_version},)"
+ordering="AFTER"
+side="CLIENT"
