@@ -1,5 +1,6 @@
 package dev.anye.mc.nekoui.render;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.anye.core.format._FormatToString;
@@ -11,6 +12,7 @@ import dev.anye.mc.nekoui.config.health_bar.HealthBarData;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.font.TextRenderable;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
@@ -57,8 +59,12 @@ public class MobHealthBar {
 					poseStack.translate(0, y, 0);
 					poseStack.rotate(rotation);
 					poseStack.rotate(Axis.YP.rotationDegrees(180));
+					poseStack.pushPose();
 					poseStack.scale(-0.0125F, -0.005F, 0.0125F);
+
+
 					submitNodeCollector.submitCustomGeometry(poseStack, HBRT, (pose, vertexConsumer) -> {
+
 						RenderSupport.image(vertexConsumer, pose.pose(), -64, 0,
 								0, 0,
 								128, 16,
@@ -72,18 +78,22 @@ public class MobHealthBar {
 
 						/*if (healthBarData.renderHealthBarText()) {
 							String txt = _FormatToString.numberToString(livingEntity.getHealth()) + "/" + _FormatToString.numberToString(livingEntity.getMaxHealth());
-							minecraft.font.prepareText(txt, -(float) minecraft.font.width(txt) / 2, 16 - (float) minecraft.font.lineHeight / 2, 0x00000000, false, 0);
+							minecraft.font.prepareText(FormattedCharSequence.forward(txt,Style.EMPTY), -(float) minecraft.font.width(txt) / 2, 16 - (float) minecraft.font.lineHeight / 2, 0xFF000000, false,true, 0).visit(new Font.GlyphVisitor() {
+								@Override
+								public void acceptRenderable(TextRenderable renderable) {
+									pose.scale(1.5F,1.5F,1.5F);
+									renderable.renderType(Font.DisplayMode.NORMAL);
+									renderable.render(pose.pose(), vertexConsumer, renderState.lightCoords, false);
+								}
+							});
 						}*/
 					});
+					poseStack.popPose();
+					poseStack.scale(-0.0125F, -0.01F, 0.0125F);
 					if (healthBarData.renderHealthBarText()) {
 						String txt = _FormatToString.numberToString(livingEntity.getHealth()) + "/" + _FormatToString.numberToString(livingEntity.getMaxHealth());
-						poseStack.translate(0, 1, -10);
-						submitNodeCollector.submitText(poseStack, -(float) minecraft.font.width(txt) / 2, 16 - (float) minecraft.font.lineHeight / 2, FormattedCharSequence.forward(txt, Style.EMPTY), false, Font.DisplayMode.NORMAL, renderState.lightCoords, healthBarData.tempColor(), 0, 0);
+						submitNodeCollector.submitText(poseStack, -(float) minecraft.font.width(txt) / 2, 16 - (float) minecraft.font.lineHeight / 2, FormattedCharSequence.forward(txt, Style.EMPTY), false, Font.DisplayMode.SEE_THROUGH, renderState.lightCoords, healthBarData.tempColor(), 0, 0);
 					}
-                        /*
-                        minecraft.font.drawInBatch(txt, -(float) minecraft.font.width(txt) / 2, 16 - (float) minecraft.font.lineHeight / 2, 0x00000000, false, poseStack.last().pose(), minecraft.renderBuffers().bufferSource(), Font.DisplayMode.NORMAL, 0, renderState.lightCoords);
-
-                         */
 					poseStack.popPose();
 				}
 				if (healthBarData.renderEffect()) {
