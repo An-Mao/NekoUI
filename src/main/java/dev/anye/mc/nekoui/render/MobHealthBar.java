@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.anye.core.format._FormatToString;
 import dev.anye.core.math._Math;
+import dev.anye.core.math._MathCDT;
 import dev.anye.mc.cores.render.DrawImage;
 import dev.anye.mc.nekoui.NekoUI;
 import dev.anye.mc.nekoui.config.health$bar.HealthBarConfig;
@@ -34,16 +35,16 @@ public class MobHealthBar {
     private static final ResourceLocation HealthBar_B = ResourceLocation.tryBuild(NekoUI.MOD_ID,"textures/hud/mob/hb_b.png");
     private static final ResourceLocation HealthBar_F = ResourceLocation.tryBuild(NekoUI.MOD_ID,"textures/hud/mob/hb_f.png");
     public static void render(LivingEntity livingEntity, PoseStack poseStack,int packedLight){
-        if (HealthBarConfig.I.getDatas().enable) {
+        if (HealthBarConfig.I.fetch(healthBarData -> healthBarData.enable)) {
             Minecraft minecraft = Minecraft.getInstance();
             if (minecraft.player != null
-                    && (HealthBarConfig.I.getDatas().renderOnlyView
+                    && (HealthBarConfig.I.fetch(healthBarData -> healthBarData.renderOnlyView)
                     && checkView(minecraft,livingEntity))
             ) {
-                if (livingEntity.distanceTo(minecraft.player) > HealthBarConfig.I.getDatas().renderDistance)return;
+                if (livingEntity.distanceTo(minecraft.player) > HealthBarConfig.I.fetch(healthBarData -> healthBarData.renderDistance))return;
                 Quaternionf camera = minecraft.getEntityRenderDispatcher().cameraOrientation();
-                if (HealthBarConfig.I.getDatas().renderHealthBar) {
-                    float y = livingEntity.getBbHeight() + HealthBarConfig.I.getDatas().renderTop;
+                if (HealthBarConfig.I.fetch(healthBarData -> healthBarData.renderHealthBar)) {
+                    float y = livingEntity.getBbHeight() + HealthBarConfig.I.fetch(healthBarData -> healthBarData.renderTop);
                     int h = Math.max((int) (livingEntity.getHealth() / livingEntity.getMaxHealth() * 128), 0);
                     poseStack.pushPose();
                     poseStack.translate(0, y, 0);
@@ -76,13 +77,13 @@ public class MobHealthBar {
                             128,
                             16);
 
-                    if (HealthBarConfig.I.getDatas().renderHealthBarText) {
+                    if (HealthBarConfig.I.fetch(healthBarData -> healthBarData.renderHealthBarText)) {
                         String txt = _FormatToString.numberToString(livingEntity.getHealth()) + "/" + _FormatToString.numberToString(livingEntity.getMaxHealth());
                         minecraft.font.drawInBatch(txt, -(float) minecraft.font.width(txt) / 2, 9 - (float) minecraft.font.lineHeight / 2, 0x0000000, false, poseStack.last().pose(), minecraft.renderBuffers().bufferSource(), Font.DisplayMode.NORMAL, 0, packedLight);
                     }
                     poseStack.popPose();
                 }
-                if (HealthBarConfig.I.getDatas().renderEffect) {
+                if (HealthBarConfig.I.fetch(healthBarData -> healthBarData.renderEffect)) {
                     float lY = livingEntity.getBbHeight() / 2 + 0.16f;
                     poseStack.pushPose();
                     poseStack.translate(0.0, lY, 0.0);
@@ -117,11 +118,11 @@ public class MobHealthBar {
 
     private static double rotationAngle = 0;
     public static double getAngle(){
-        if (HealthBarConfig.I.getDatas().effectImageRotationAngle == 0){
+        if (HealthBarConfig.I.fetch(healthBarData -> healthBarData.effectImageRotationAngle) == 0){
             return 0;
         }
-        rotationAngle += Math.PI / HealthBarConfig.I.getDatas().effectImageRotationAngle ;
-        if (rotationAngle >= _Math.TWICE_PI) {
+        rotationAngle += Math.PI / HealthBarConfig.I.fetch(healthBarData -> healthBarData.effectImageRotationAngle) ;
+        if (rotationAngle >= _MathCDT.TWICE_PI) {
             rotationAngle = 0.0;
         }
         return rotationAngle;
@@ -136,7 +137,7 @@ public class MobHealthBar {
         int[] i = new int[]{0};
         ArrayList<Point2D.Double> pointPoss = UniformCircleDistribution.distributePoints(entity.getBbWidth()* 40, effects.size(),getAngle());
         effects.forEach(mobEffectInstance -> {
-            if (HealthBarConfig.I.getDatas().effectRenderImage) {
+            if (HealthBarConfig.I.fetch(healthBarData -> healthBarData.effectRenderImage,false)) {
                 Point2D.Double point = pointPoss.get(i[0]);
                 poseStack.pushPose();
                 poseStack.translate(point.x - 16, 0, point.y);

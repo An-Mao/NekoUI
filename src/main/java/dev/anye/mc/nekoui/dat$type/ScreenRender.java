@@ -9,6 +9,9 @@ import java.util.List;
 
 @OnlyIn(Dist.CLIENT)
 public record ScreenRender(String x, String y, Vector3i pos, List<Element> elements){
+	public static ScreenRender empty(){
+		return new ScreenRender("","",new Vector3i(),List.of());
+	}
     @Override
     public @NotNull String toString() {
         return "{\"x\":\"" + x + "\",\"y\":\"" + y + "\",\"pos\":" + pos + ",\"elements\":" + elements + "}";

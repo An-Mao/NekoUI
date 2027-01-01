@@ -26,10 +26,4 @@ public class HotBarConfig extends _JsonConfig<HotBarData> {
                       "direction": "horizontal"
                     }""", new TypeToken<>(){});
     }
-
-    @Override
-    public HotBarData getDatas() {
-        if (datas == null) return new HotBarData();
-        return super.getDatas();
-    }
 }

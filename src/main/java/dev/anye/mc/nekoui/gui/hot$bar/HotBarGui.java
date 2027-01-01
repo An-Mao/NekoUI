@@ -2,6 +2,7 @@ package dev.anye.mc.nekoui.gui.hot$bar;
 
 import dev.anye.mc.nekoui.NekoUI;
 import dev.anye.mc.nekoui.config.hotbar.HotBarConfig;
+import dev.anye.mc.nekoui.config.hotbar.HotBarData;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -36,18 +37,18 @@ public class HotBarGui extends HotBarConfig{
     private static final int imageWidth = 16;
     private static int startX,startY;
     private static void addSpace(){
-        switch (INSTANCE.getDatas().getDirection()){
-            case "horizontal" -> startX += INSTANCE.getDatas().getSpace();
-            case "vertical" -> startY += INSTANCE.getDatas().getSpace();
+        switch (INSTANCE.fetch(HotBarData::getDirection)){
+            case "horizontal" -> startX += INSTANCE.fetch(HotBarData::getSpace);
+            case "vertical" -> startY += INSTANCE.fetch(HotBarData::getSpace);
         }
     }
 
     public static void render(GuiGraphics guiGraphics, DeltaTracker partialTick){
-        if (!INSTANCE.getDatas().isEnable()) return;
+        if (!INSTANCE.fetch(HotBarData::isEnable)) return;
 
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.options.hideGui)return;
-        if (HotBarSys.isOutTime() && INSTANCE.getDatas().isDynamicDisplay()) return;
+        if (HotBarSys.isOutTime() && INSTANCE.fetch(HotBarData::isDynamicDisplay)) return;
         Level clientLevel = minecraft.level;
         LocalPlayer localPlayer = minecraft.player;
         if (clientLevel != null && localPlayer != null) {
@@ -59,18 +60,18 @@ public class HotBarGui extends HotBarConfig{
 
                 int screenWidth = minecraft.getWindow().getGuiScaledWidth();
                 int screenHeight = minecraft.getWindow().getGuiScaledHeight();
-                startX = switch (INSTANCE.getDatas().getStartX()) {
+                startX = switch (INSTANCE.fetch(HotBarData::getStartX)) {
                     case "center" -> screenWidth / 2;
                     case "right" -> screenWidth;
                     default -> 0;
                 };
-                startX += INSTANCE.getDatas().getX();
-                startY = switch (INSTANCE.getDatas().getStartY()) {
+                startX += INSTANCE.fetch(HotBarData::getX);
+                startY = switch (INSTANCE.fetch(HotBarData::getStartY)) {
                     case "center" -> screenHeight / 2;
                     case "bottom" -> screenHeight;
                     default -> 0;
                 };
-                startY += INSTANCE.getDatas().getY();
+                startY += INSTANCE.fetch(HotBarData::getY);
 
                 Inventory opi = localPlayer.getInventory();
                 NonNullList<ItemStack> oItems = opi.items;

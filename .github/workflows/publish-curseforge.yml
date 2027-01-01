@@ -1,0 +1,84 @@
+
+name: Publish to CurseForge
+
+on:
+  push:
+    paths:
+      - 'gradle.properties'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: curseforge-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Build and Publish
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - name: Grant execute permission
+        run: chmod +x ./gradlew
+
+      - name: Read version
+        id: version
+        shell: bash
+        run: |
+          VERSION=$(./gradlew -q properties | awk -F': ' '$1 == "version" {print $2; exit}')
+
+          if [ -z "$VERSION" ]; then
+            echo "::error::version not found in gradle.properties"
+            exit 1
+          fi
+
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Publishing version: $VERSION"
+
+      - name: Build
+        run: ./gradlew --no-daemon clean build
+
+      - name: Verify artifact
+        shell: bash
+        run: |
+          find build/libs -maxdepth 1 -type f -name '*.jar' \
+            ! -name '*-sources.jar' \
+            ! -name '*-javadoc.jar' \
+            ! -name '*-dev.jar' \
+            -print
+
+          if ! find build/libs -maxdepth 1 -type f -name '*.jar' \
+            ! -name '*-sources.jar' \
+            ! -name '*-javadoc.jar' \
+            ! -name '*-dev.jar' | grep -q .; then
+            echo "::error::No publishable JAR found"
+            exit 1
+          fi
+
+      - name: Publish to CurseForge and Modrinth
+        uses: Kira-NT/mc-publish@v3
+        with:    
+          version-type: release
+          environment: client
+          changelog: |
+            Automated release: ${{ steps.version.outputs.version }}
+
+          # CurseForge
+          curseforge-id: ${{ vars.CURSEFORGE_PROJECT_ID }}
+          curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
+
+          # Modrinth
+          modrinth-id: ${{ vars.MODRINTH_PROJECT_ID }}
+          modrinth-token: ${{ secrets.MODRINTH_TOKEN }}

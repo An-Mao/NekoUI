@@ -11,7 +11,19 @@ public class ConfigData {
     private boolean outputScreenPathName;
     private boolean menu;
     private boolean autoPage;
+	public ConfigData(boolean putDefault,boolean renderScreenElement,boolean outputGuiId,boolean outputScreenPathName,boolean menu,boolean autoPage){
+		this.putDefault = putDefault;
+		this.renderScreenElement = renderScreenElement;
+		this.outputGuiId = outputGuiId;
+		this.outputScreenPathName = outputScreenPathName;
+		this.menu = menu;
+		this.autoPage = autoPage;
+	}
 
+	public static ConfigData Default(){
+		return new ConfigData( true, true, false,
+				false,true,false);
+	}
     public boolean isPutDefault() {
         return putDefault;
     }

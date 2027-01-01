@@ -1,6 +1,8 @@
 package dev.anye.mc.nekoui.screen;
 
 import com.mojang.logging.LogUtils;
+import dev.anye.core.json._JsonCore;
+import dev.anye.core.json._JsonSupport;
 import dev.anye.core.system._File;
 import dev.anye.mc.cores.screen.widget.DT_ListBoxData;
 import dev.anye.mc.cores.screen.widget.c.CWidgetButton;
@@ -131,7 +133,7 @@ public class PageSettingScreen extends ScreenCore {
     }
     public void setData(Object v){
         if (v instanceof String id){
-            MenuPageData pageData = new MenuPageIO(id+".json").getDatas();
+            MenuPageData pageData = new MenuPageIO(id+".json").data();
             if (pageData != null){
                 idEditBox.setValue(id);
                 nameEditBox.setValue(pageData.title());
@@ -144,7 +146,7 @@ public class PageSettingScreen extends ScreenCore {
     }
     public void setProjectData(Object v){
         if (v instanceof String id){
-            MenuPageData pageData = new MenuPageIO(idEditBox.getValue()+".json").getDatas();
+            MenuPageData pageData = new MenuPageIO(idEditBox.getValue()+".json").data();
             if (pageData != null) {
                 int index = Integer.parseInt(id);
                 MenuPageData.ProjectInfo pd = null;
@@ -171,7 +173,7 @@ public class PageSettingScreen extends ScreenCore {
             return;
         }
         MenuPageIO menuPageIO = new MenuPageIO(id+".json");
-        MenuPageData menuPageData = menuPageIO.getDatas();
+        MenuPageData menuPageData = menuPageIO.data();
         String title = checkValue(nameEditBox.getValue(), "page title");
         int pn = Integer.parseInt(checkValue(projectNumberEditBox.getValue(), "7"));
         if (pn > 0) {
@@ -195,7 +197,7 @@ public class PageSettingScreen extends ScreenCore {
             }
 
             menuPageIO.setData(new MenuPageData(title,pn,innerR,outerR,projectInfos));
-            menuPageIO.save();
+			_JsonSupport.mergeDefaultData(_JsonCore.GSON.toJsonTree(menuPageIO.data()),_File.getFilePath(Configs.ConfigDir_MenuPage ,id+".json"));
             Configs.LoadMenuPage();
             //PageConfig.INSTANCE.getDatas().put(id, menuPageIO);
             //PageConfig.INSTANCE.save();

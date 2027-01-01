@@ -12,6 +12,10 @@ public record MenuProjectData(String name, Type type, String value) {
         this(name,Type.fromInt(type),value);
     }
 
+	public static MenuProjectData empty(){
+		return new MenuProjectData("",Type.message,"");
+	}
+
     public enum Type {
         message(0),
         command(1),

@@ -21,10 +21,4 @@ public class HealthBarConfig extends _JsonConfig<HealthBarData> {
                   "renderOnlyView": true
                 }""", new TypeToken<>(){});
     }
-
-    @Override
-    public HealthBarData getDatas() {
-        if (datas== null) return new HealthBarData();
-        return super.getDatas();
-    }
 }

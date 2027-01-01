@@ -7,11 +7,6 @@ plugins {
 }
 
 tasks.named('wrapper', Wrapper).configure {
-    // Define wrapper values here so as to not have to always do so when updating gradlew.properties.
-    // Switching this to Wrapper.DistributionType.ALL will download the full gradle sources that comes with
-    // documentation attached on cursor hover of gradle classes and methods. However, this comes with increased
-    // file size for Gradle. If you do switch this to ALL, run the Gradle wrapper task twice afterwards.
-    // (Verify by checking gradle/wrapper/gradle-wrapper.properties to see if distributionUrl now points to `-all`)
     distributionType = Wrapper.DistributionType.BIN
 }
 
@@ -22,6 +17,10 @@ repositories {
     mavenLocal()
     flatDir {
         dirs 'libs'
+    }
+    maven {
+        name = 'AnYe'
+        url = uri("https://repo.anye.dev/public/maven")
     }
 }
 
@@ -109,10 +108,10 @@ dependencies {
 
      */
     compileOnly("dev.anye:core:$core_version")
-    implementation "dev.anye.mc:cores:$cores_version:Neo-all"
-    implementation "dev.anye.mc:graaljs:1.21.x-24.2.1-1-Neo-all"
+    implementation jarJar("dev.anye.mc:cores:$cores_version:all")
+    implementation "dev.anye.mc:graaljs:1.21.x-24.2.1-1-Neo:all"
 
-    jarJar(group:'dev.anye.mc', name:'cores', version: "$cores_version-Neo-all")
+    //jarJar(group:'dev.anye.mc', name:'cores', version: "$cores_version-Neo-all")
 }
 
 
@@ -146,19 +145,34 @@ tasks.withType(ProcessResources).configureEach {
     }
 }
 
-// Example configuration to allow publishing using the maven-publish plugin
+java {
+    withSourcesJar()
+    withJavadocJar()
+}
+
 publishing {
     publications {
-        register('mavenJava', MavenPublication) {
+        mavenJava(MavenPublication) {
             from components.java
+            groupId = project.group.toString()
+            artifactId = mod_id
+            version = project.version.toString()
         }
     }
     repositories {
         maven {
-            url "file://${project.projectDir}/repo"
+            name = 'LocalDir'
+            url = layout.buildDirectory.dir('repo')
         }
     }
 }
+
+tasks.withType(Javadoc).configureEach {
+    options.encoding = 'UTF-8'
+    options.charSet = 'UTF-8'
+    options.addBooleanOption('Xdoclint:none', true)
+}
+
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8' // Use the UTF-8 charset for Java compilation

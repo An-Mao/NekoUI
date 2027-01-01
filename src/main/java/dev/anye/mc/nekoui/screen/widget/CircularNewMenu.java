@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.anye.core.color._ColorSupport;
 import dev.anye.core.math._Math;
+import dev.anye.core.math._MathCDT;
 import dev.anye.mc.cores.render.DrawSector;
 import dev.anye.mc.cores.screen.widget.DT_ListBoxData;
 import dev.anye.mc.cores.screen.widget.RenderWidgetCore;
@@ -126,7 +127,7 @@ public class CircularNewMenu extends RenderWidgetCore<CircularNewMenu> {
     public void setSectors(int sectors) {
         this.sectors = sectors;
         setFanAngle(360d / sectors);
-        setFanArc(_Math.TWICE_PI / sectors);
+        setFanArc(_MathCDT.TWICE_PI / sectors);
     }
 
     public DT_ListBoxData getData(){
@@ -188,7 +189,7 @@ public class CircularNewMenu extends RenderWidgetCore<CircularNewMenu> {
             int centerX = getX() , centerY = getY();
             double angle = Math.atan2(mouseY - centerY, mouseX - centerX) + halfFanArc;
             if (angle < 0) {
-                angle += _Math.TWICE_PI;
+                angle += _MathCDT.TWICE_PI;
             }
 
             if (getNowPageData() == null) return;

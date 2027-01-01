@@ -1,6 +1,9 @@
 package dev.anye.mc.nekoui.screen;
 
 import com.mojang.logging.LogUtils;
+import dev.anye.core.json._JsonCore;
+import dev.anye.core.json._JsonSupport;
+import dev.anye.core.system._File;
 import dev.anye.mc.cores.screen.widget.DT_ListBoxData;
 import dev.anye.mc.cores.screen.widget.c.CWidgetButton;
 import dev.anye.mc.cores.screen.widget.c.CWidgetDropDownSelectBox;
@@ -88,7 +91,8 @@ public class ProjectsSettingScreen extends ScreenCore {
         if (id.isEmpty()) return;
         MenuProjectData menuProjectData = new MenuProjectData(nameEditBox.getValue(), runType.getNowSelectIndex(),valueEditBox.getValue());
         Configs.MenuProjects.put(id,menuProjectData);
-        new MenuProjectIO(id+".json").setData(menuProjectData).save();
+		_JsonSupport.mergeDefaultData(_JsonCore.GSON.toJsonTree(menuProjectData), _File.getFilePath(Configs.ConfigDir_MenuProject ,id+".json"));
+        //new MenuProjectIO(id+".json").setData(menuProjectData).save();
         Minecraft.getInstance().setScreen(new ProjectsSettingScreen());
     }
     public void setKeyListen(){

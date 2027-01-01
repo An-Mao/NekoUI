@@ -1,6 +1,7 @@
 package dev.anye.mc.nekoui.config;
 
 import com.mojang.logging.LogUtils;
+import dev.anye.core.pack._Pack;
 import dev.anye.core.system._File;
 import dev.anye.mc.nekoui.config.ban$screen.BanScreenConfig;
 import dev.anye.mc.nekoui.config.health$bar.HealthBarConfig;
@@ -50,26 +51,25 @@ public class Configs {
 
     public static void init() {
         LOGGER.info("load config");
-        Config.INSTANCE.init();
         if (isInit) {
             isInit = false;
-            OldToNew.ToNewScreenElementConfig();
-            OldToNew.ToNewMenuProjectConfig();
-            OldToNew.ToNewMenuPageConfig();
-            if (Config.INSTANCE.getDatas().isPutDefault()){
-                Config.INSTANCE.getDatas().setPutDefault(false);
+
+            if (Boolean.TRUE.equals(Config.INSTANCE.fetch(ConfigData::isPutDefault,false))){
+                _Pack.writeFiles("assets/nekoui/config/screen/",Configs.ConfigDir_ScreenElement,".json","air","armor","armor_toughness","damage","exp","fps","health","hunger","luck","speed");
+                _Pack.writeFiles("assets/nekoui/config/menu/project/",Configs.ConfigDir_MenuProject,".json","SwitchItemSlot0","SwitchItemSlot1","SwitchItemSlot2","SwitchItemSlot3","SwitchItemSlot4","SwitchItemSlot5","SwitchItemSlot6","SwitchItemSlot7","SwitchItemSlot8","TestCommand","TestCommand1","TestMessage");
+                _Pack.writeFiles("assets/nekoui/config/menu/page/",Configs.ConfigDir_MenuPage,".json","page1","page2","page3");
+
+                Config.INSTANCE.update(configData -> configData.setPutDefault(false));
                 Config.INSTANCE.save();
             }
         }
         BanScreenConfig.I.init();
         HealthBarConfig.I.init();
-        HideHudConfig.I.init();
         HotBarConfig.INSTANCE.init();
-        MenuScreenConfig.INSTANCE.init();
 
         //MenuConfig.INSTANCE.init();
 
-        MobDirectionConfig.I.init();
+        //MobDirectionConfig.I.init();
         //PageConfig.INSTANCE.init();
         LoadScreenRender();
         LoadMenuProject();
@@ -79,7 +79,7 @@ public class Configs {
     public static void LoadScreenRender() {
         ScreenRenders.clear();
         _File.getFiles(ConfigDir_ScreenElement,".json").forEach(path -> {
-            ScreenRender screenRender = new ScreenRenderIO(path.getFileName().toString()).getDatas();
+            ScreenRender screenRender = new ScreenRenderIO(path.getFileName().toString()).data();
             if (screenRender != null) ScreenRenders.add(screenRender);
         });
     }
@@ -87,20 +87,20 @@ public class Configs {
     public static void LoadMenuProject() {
         MenuProjects.clear();
         _File.getFiles(ConfigDir_MenuProject,".json").forEach(path -> {
-            MenuProjectData menuProjectData = new MenuProjectIO(path.getFileName().toString()).getDatas();
+            MenuProjectData menuProjectData = new MenuProjectIO(path.getFileName().toString()).data();
             if (menuProjectData != null) MenuProjects.put(getFileNameWithoutExtension(path.getFileName().toString()), menuProjectData);
         });
     }
     public static void LoadMenuPage() {
         MenuPage.clear();
-        MenuPageConfig.I.getDatas().forEach(s -> {
-            String filePath = ConfigDir_MenuPage+s+".json";
-            File file = new File(filePath);
-            if (file.exists()){
-                MenuPageData menuPageData = new MenuPageIO(s + ".json").getDatas();
-                if (menuPageData != null ) MenuPage.add(menuPageData);
-            }
-        });
+        MenuPageConfig.I.read(list -> list.forEach(s -> {
+			String filePath = ConfigDir_MenuPage+s+".json";
+			File file = new File(filePath);
+			if (file.exists()){
+				MenuPageData menuPageData = new MenuPageIO(s + ".json").data();
+				if (menuPageData != null ) MenuPage.add(menuPageData);
+			}
+		}));
     }
 
     public static String getFileNameWithoutExtension(String filename) {

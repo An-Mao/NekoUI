@@ -2,6 +2,7 @@ package dev.anye.mc.nekoui.event;
 
 import dev.anye.mc.nekoui.NekoUI;
 import dev.anye.mc.nekoui.config.Config;
+import dev.anye.mc.nekoui.config.ConfigData;
 import dev.anye.mc.nekoui.gui.MobDirectionGui;
 import dev.anye.mc.nekoui.gui.ScreenElementGui;
 import dev.anye.mc.nekoui.gui.hot$bar.HotBarGui;
@@ -29,7 +30,7 @@ public class ClientModEvent {
     }
     @SubscribeEvent
     public static void onKeyRegister(RegisterKeyMappingsEvent event){
-        if (Config.INSTANCE.getDatas().isMenu()){
+        if (Config.INSTANCE.fetch(ConfigData::isMenu)){
             event.register(KeyBinding.OPEN_MENU);
             event.register(KeyBinding.OPEN_SET_MENU);
         }

@@ -2,11 +2,11 @@ package dev.anye.mc.nekoui.gui;
 
 import dev.anye.core.color._ColorSupport;
 import dev.anye.core.format._FormatToString;
+import dev.anye.core.system._File;
 import dev.anye.mc.cores.helper.component.ComponentStyle;
-import dev.anye.mc.cores.js.Js;
-import dev.anye.mc.graaljs.javascript.EasyJS;
 import dev.anye.mc.nekoui.NekoUI;
 import dev.anye.mc.nekoui.config.Configs;
+import dev.anye.mc.nekoui.other.CJS;
 import dev.anye.mc.nekoui.player.PlayerInfo;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -67,9 +67,7 @@ public class ScreenElementGui {
                                 tmpS = _FormatToString.formatValue(PlayerInfo.getPlayerAttribute(element.key()), 2);
                         case Js -> {
                             String key = element.key();
-
-                            if (Js.CanRun) tmpS = EasyJS.NotSafe()
-                                    .addParameter("x", dx)
+                            tmpS = CJS.E.addParameter("x", dx)
                                     .addParameter("y", dy)
                                     .addParameter("z", dz)
                                     .addParameter("screenWidth", screenWidth)
@@ -79,8 +77,7 @@ public class ScreenElementGui {
                                     .addParameter("playerNbt", localPlayer.getPersistentData())
                                     .addParameter("guiGraphics", guiGraphics)
                                     .addParameter("minecraft", Minecraft.getInstance())
-                                    .runFile(Configs.ConfigDir_JS + key).toString();
-                            else tmpS = "GraalJS not install can't run js code";
+                                    .runFile(_File.getFilePath(Configs.ConfigDir_JS , key)).toString();
                         }
                         case Slot ->
                                 guiGraphics.renderItem(localPlayer.getInventory().getItem(Integer.parseInt(element.key())), dx, dy);
@@ -88,9 +85,9 @@ public class ScreenElementGui {
                     if (!tmpS.isEmpty()) {
                         String color = element.color();
                         if (color.equals("rainbow")) {
-                            guiGraphics.drawString(Minecraft.getInstance().font, ComponentStyle.Flash(tmpS, clientLevel.getDayTime()), dx, dy, 0);
+                            guiGraphics.drawString(Minecraft.getInstance().font, ComponentStyle.Flash(tmpS, clientLevel.getDayTime()), dx, dy, 0,false);
                         } else {
-                            guiGraphics.drawString(Minecraft.getInstance().font, tmpS, dx, dy, _ColorSupport.HexToColor(color));
+                            guiGraphics.drawString(Minecraft.getInstance().font, tmpS, dx, dy, _ColorSupport.HexToColor(color),false);
                         }
                     }
                     guiGraphics.pose().popPose();

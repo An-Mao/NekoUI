@@ -5,6 +5,7 @@ import dev.anye.mc.cores.screen.bs.BorderStyles;
 import dev.anye.mc.cores.screen.widget.c.CWidgetButton;
 import dev.anye.mc.cores.screen.widget.simple.SimpleButton;
 import dev.anye.mc.nekoui.config.Config;
+import dev.anye.mc.nekoui.config.ConfigData;
 import net.minecraft.client.Minecraft;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
@@ -23,7 +24,7 @@ public class SettingScreen extends ScreenCore {
         int px = -64;
         int py = -32;
         CWidgetButton changeAutoPage = new CWidgetButton(new _BoundingBox(centerX + px,centerY + py,128,16), BorderStyles.DEFAULT,getComponent("change_auto_page."+getAutoPageState()),()-> {
-            Config.INSTANCE.getDatas().setAutoPage(!Config.INSTANCE.getDatas().isAutoPage());
+            Config.INSTANCE.update(configData -> configData.setAutoPage(!configData.isAutoPage()));
             Config.INSTANCE.save();
             Minecraft.getInstance().setScreen(new SettingScreen());
         });
@@ -32,7 +33,7 @@ public class SettingScreen extends ScreenCore {
         py += 20;
 
         CWidgetButton openPageSetting = new CWidgetButton(new _BoundingBox(centerX + px,centerY + py,128,16),BorderStyles.DEFAULT,getComponent("open_page_setting"),()->{
-            if (Config.INSTANCE.getDatas().isAutoPage()){
+            if (Config.INSTANCE.fetch(ConfigData::isAutoPage)){
                 Minecraft.getInstance().setScreen(new AutoPageSettingScreen());
             }else {
                 Minecraft.getInstance().setScreen(new PageSettingScreen());
@@ -53,7 +54,7 @@ public class SettingScreen extends ScreenCore {
     }
 
     private String getAutoPageState() {
-        if (Config.INSTANCE.getDatas().isAutoPage()) {
+        if (Config.INSTANCE.fetch(ConfigData::isAutoPage)) {
             return "on";
         } else {
             return "off";

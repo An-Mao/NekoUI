@@ -3,6 +3,7 @@ package dev.anye.mc.nekoui.event;
 import com.mojang.logging.LogUtils;
 import dev.anye.mc.nekoui.NekoUI;
 import dev.anye.mc.nekoui.config.Config;
+import dev.anye.mc.nekoui.config.ConfigData;
 import dev.anye.mc.nekoui.config.hide$hud.HideHudConfig;
 import dev.anye.mc.nekoui.gui.hot$bar.HotBarSys;
 import dev.anye.mc.nekoui.render.MobHealthBar;
@@ -36,7 +37,7 @@ public class ClientEvent {
 
     @SubscribeEvent
     public static void onGuiRender(RenderGuiLayerEvent.Pre event){
-        if (Config.INSTANCE.getDatas().isOutputGuiId()){
+        if (Config.INSTANCE.fetch(ConfigData::isOutputGuiId)){
             LOGGER.info(event.getName().toString());
         }
         if (HideHudConfig.I.isHide(event.getName())){
@@ -63,7 +64,7 @@ public class ClientEvent {
                 if (event.getKey() >= 49 && event.getKey() <= 57) {
                     HotBarSys.setNowTime();
                 }
-                if (Config.INSTANCE.getDatas().isMenu()) {
+                if (Config.INSTANCE.fetch(ConfigData::isMenu)) {
                     if (event.getKey() == KeyBinding.OPEN_MENU.getKey().getValue()) {
                         Screen screen = Minecraft.getInstance().screen;
                         if (event.getAction() == 0) {

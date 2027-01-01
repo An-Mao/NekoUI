@@ -2,6 +2,7 @@ package dev.anye.mc.nekoui.mixin;
 
 import com.mojang.logging.LogUtils;
 import dev.anye.mc.nekoui.config.Config;
+import dev.anye.mc.nekoui.config.ConfigData;
 import dev.anye.mc.nekoui.config.ban$screen.BanScreenConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
@@ -21,7 +22,7 @@ public class MinecraftMixin {
     public void nekoui$setScreen$ban(Screen pGuiScreen, CallbackInfo ci){
         if (pGuiScreen != null) {
             String path = pGuiScreen.getClass().getName();
-            if (Config.INSTANCE.getDatas().isOutputScreenPathName()) {
+            if (Config.INSTANCE.fetch(ConfigData::isOutputScreenPathName)) {
                 nekoUI$LOGGER.info(path);
             }
             if (BanScreenConfig.I.isBan(path)) {

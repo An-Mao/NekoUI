@@ -4,6 +4,7 @@ import dev.anye.core.color._ColorSupport;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
+import java.util.HashMap;
 import java.util.Map;
 @OnlyIn(Dist.CLIENT)
 public class MobDirectionData {
@@ -22,6 +23,28 @@ public class MobDirectionData {
     private boolean useEggColor;
     private int eggLayerIndex;
     private Map<String,String> entityColors;
+
+
+	public MobDirectionData(){
+		enable = true;
+		dynamicDisplay=true;
+		poiShowRadius=80;
+		poiRadius=22;
+		poiSize=11;
+		poiMaxSize= 9;
+		poiMinSize= 2;
+		ratio=-0.5;
+		onlyLivingEntity=true;
+		notInListMode=true;
+		entityList= new HashMap<>();
+		entityList.put("minecraft.chest_minecart",true);
+		defaultColor="0xFF000000";
+		useEggColor= true;
+		eggLayerIndex= 0;
+		entityColors=new HashMap<>();
+		entityColors.put("minecraft.player","0x56FFFFFF");
+		entityColors.put("minecraft.chest_minecart","0xFFFFFF00");
+	}
 
     public void setEnable(boolean enable) {
         this.enable = enable;
