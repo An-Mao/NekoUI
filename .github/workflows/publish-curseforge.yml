@@ -46,9 +46,10 @@ jobs:
 
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "Publishing version: $VERSION"
-
       - name: Build
-        run: ./gradlew --no-daemon clean build
+        run: ./gradlew --no-daemon clean
+      - name: Build
+        run: ./gradlew --no-daemon build
 
       - name: Verify artifact
         shell: bash
